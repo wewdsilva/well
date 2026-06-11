@@ -1,0 +1,193 @@
+// Mock data + helpers para o protótipo do Sistema de Gestão de Férias.
+// Sem persistência — tudo vive em memória durante a sessão.
+
+export type Colaborador = {
+  id: string;
+  nome: string;
+  email: string;
+  cargo: string;
+  departamento: string;
+  admissao: string; // ISO yyyy-mm-dd
+  ativo: boolean;
+};
+
+export type StatusSolicitacao = "pendente" | "aprovada" | "reprovada";
+
+export type Solicitacao = {
+  id: string;
+  colaboradorId: string;
+  inicio: string; // ISO
+  fim: string; // ISO
+  dias: number;
+  observacoes?: string;
+  status: StatusSolicitacao;
+  criadaPor: string;
+  criadaEm: string; // ISO datetime
+  decididaPor?: string;
+  decididaEm?: string;
+};
+
+export type AuditoriaEvento = {
+  id: string;
+  solicitacaoId: string;
+  usuario: string;
+  acao: string;
+  detalhe?: string;
+  data: string; // ISO datetime
+};
+
+export const ADMIN_USER = {
+  nome: "Ana Ribeiro",
+  email: "ana.ribeiro@empresa.com.br",
+  perfil: "Administrador",
+};
+
+export const colaboradores: Colaborador[] = [
+  { id: "c1", nome: "Carlos Mendes", email: "carlos.mendes@empresa.com.br", cargo: "Desenvolvedor Sênior", departamento: "Tecnologia", admissao: "2022-03-15", ativo: true },
+  { id: "c2", nome: "Beatriz Souza", email: "beatriz.souza@empresa.com.br", cargo: "Analista de Marketing", departamento: "Marketing", admissao: "2023-06-01", ativo: true },
+  { id: "c3", nome: "Rafael Lima", email: "rafael.lima@empresa.com.br", cargo: "Gerente Financeiro", departamento: "Financeiro", admissao: "2019-11-20", ativo: true },
+  { id: "c4", nome: "Juliana Castro", email: "juliana.castro@empresa.com.br", cargo: "Designer UX", departamento: "Produto", admissao: "2024-01-10", ativo: true },
+  { id: "c5", nome: "Pedro Almeida", email: "pedro.almeida@empresa.com.br", cargo: "Analista de RH", departamento: "RH", admissao: "2021-08-05", ativo: true },
+  { id: "c6", nome: "Marina Costa", email: "marina.costa@empresa.com.br", cargo: "Product Manager", departamento: "Produto", admissao: "2020-04-22", ativo: true },
+  { id: "c7", nome: "Diego Rocha", email: "diego.rocha@empresa.com.br", cargo: "DevOps", departamento: "Tecnologia", admissao: "2023-02-14", ativo: true },
+  { id: "c8", nome: "Larissa Pinto", email: "larissa.pinto@empresa.com.br", cargo: "Analista Contábil", departamento: "Financeiro", admissao: "2018-09-30", ativo: false },
+];
+
+export const solicitacoes: Solicitacao[] = [
+  { id: "s1", colaboradorId: "c1", inicio: "2026-07-01", fim: "2026-07-15", dias: 15, status: "aprovada", criadaPor: "Ana Ribeiro", criadaEm: "2026-05-20T10:14:00", decididaPor: "Ana Ribeiro", decididaEm: "2026-05-21T09:00:00", observacoes: "Viagem em família" },
+  { id: "s2", colaboradorId: "c3", inicio: "2026-06-20", fim: "2026-07-09", dias: 20, status: "aprovada", criadaPor: "Ana Ribeiro", criadaEm: "2026-04-10T15:30:00", decididaPor: "Ana Ribeiro", decididaEm: "2026-04-11T11:20:00" },
+  { id: "s3", colaboradorId: "c2", inicio: "2026-08-10", fim: "2026-08-19", dias: 10, status: "pendente", criadaPor: "Ana Ribeiro", criadaEm: "2026-06-05T09:00:00" },
+  { id: "s4", colaboradorId: "c6", inicio: "2026-12-15", fim: "2026-12-29", dias: 15, status: "pendente", criadaPor: "Ana Ribeiro", criadaEm: "2026-06-08T16:45:00", observacoes: "Recesso de fim de ano" },
+  { id: "s5", colaboradorId: "c5", inicio: "2026-03-02", fim: "2026-03-11", dias: 10, status: "reprovada", criadaPor: "Ana Ribeiro", criadaEm: "2026-02-15T12:00:00", decididaPor: "Ana Ribeiro", decididaEm: "2026-02-16T08:30:00", observacoes: "Conflito com fechamento mensal" },
+  { id: "s6", colaboradorId: "c7", inicio: "2026-07-05", fim: "2026-07-24", dias: 20, status: "aprovada", criadaPor: "Ana Ribeiro", criadaEm: "2026-05-01T10:00:00", decididaPor: "Ana Ribeiro", decididaEm: "2026-05-02T10:00:00" },
+];
+
+export const auditoria: AuditoriaEvento[] = [
+  { id: "a1", solicitacaoId: "s1", usuario: "Ana Ribeiro", acao: "Criação", data: "2026-05-20T10:14:00" },
+  { id: "a2", solicitacaoId: "s1", usuario: "Ana Ribeiro", acao: "Aprovação", data: "2026-05-21T09:00:00" },
+  { id: "a3", solicitacaoId: "s3", usuario: "Ana Ribeiro", acao: "Criação", detalhe: "Solicitação registrada em nome de Beatriz Souza", data: "2026-06-05T09:00:00" },
+  { id: "a4", solicitacaoId: "s5", usuario: "Ana Ribeiro", acao: "Reprovação", detalhe: "Conflito com fechamento mensal", data: "2026-02-16T08:30:00" },
+  { id: "a5", solicitacaoId: "s4", usuario: "Ana Ribeiro", acao: "Criação", data: "2026-06-08T16:45:00" },
+];
+
+// ───────────────────────── Helpers ─────────────────────────
+
+export const HOJE = new Date("2026-06-11"); // data corrente do protótipo
+
+export function fmtDate(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+export function fmtDateTime(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+export function diffDias(inicio: string, fim: string): number {
+  const a = new Date(inicio).getTime();
+  const b = new Date(fim).getTime();
+  return Math.round((b - a) / 86400000) + 1;
+}
+
+export type PeriodoAquisitivo = {
+  numero: number;
+  inicio: Date;
+  fim: Date;
+  concessivoInicio: Date;
+  concessivoFim: Date;
+  completo: boolean; // já fechou os 12 meses
+  vencido: boolean; // passou o concessivo sem usar tudo
+};
+
+export function calcularPeriodos(admissao: string, ref: Date = HOJE): PeriodoAquisitivo[] {
+  const start = new Date(admissao);
+  const out: PeriodoAquisitivo[] = [];
+  let i = 0;
+  while (true) {
+    const inicio = new Date(start);
+    inicio.setFullYear(start.getFullYear() + i);
+    const fim = new Date(inicio);
+    fim.setFullYear(inicio.getFullYear() + 1);
+    fim.setDate(fim.getDate() - 1);
+
+    const concessivoInicio = new Date(fim);
+    concessivoInicio.setDate(concessivoInicio.getDate() + 1);
+    const concessivoFim = new Date(concessivoInicio);
+    concessivoFim.setFullYear(concessivoFim.getFullYear() + 1);
+    concessivoFim.setDate(concessivoFim.getDate() - 1);
+
+    out.push({
+      numero: i + 1,
+      inicio,
+      fim,
+      concessivoInicio,
+      concessivoFim,
+      completo: fim < ref,
+      vencido: concessivoFim < ref,
+    });
+
+    // pára quando o período aquisitivo começa depois da data de referência
+    if (inicio > ref) break;
+    i++;
+    if (i > 50) break; // segurança
+  }
+  return out;
+}
+
+export function periodoAquisitivoAtual(admissao: string, ref: Date = HOJE) {
+  const periodos = calcularPeriodos(admissao, ref);
+  return periodos.find((p) => p.inicio <= ref && p.fim >= ref) ?? periodos[periodos.length - 1];
+}
+
+export function saldoFerias(colab: Colaborador, ref: Date = HOJE): number {
+  const periodos = calcularPeriodos(colab.admissao, ref);
+  // Cada período aquisitivo COMPLETO gera direito a 30 dias.
+  const completos = periodos.filter((p) => p.completo).length;
+  const concedidos = solicitacoes
+    .filter((s) => s.colaboradorId === colab.id && s.status !== "reprovada")
+    .reduce((sum, s) => sum + s.dias, 0);
+  return completos * 30 - concedidos;
+}
+
+export function colaborador(id: string): Colaborador | undefined {
+  return colaboradores.find((c) => c.id === id);
+}
+
+export function periodoFmt(p: PeriodoAquisitivo): string {
+  const f = (d: Date) => d.toLocaleDateString("pt-BR");
+  return `${f(p.inicio)} → ${f(p.fim)}`;
+}
+
+export function statusLabel(s: StatusSolicitacao): string {
+  return { pendente: "Pendente", aprovada: "Aprovada", reprovada: "Reprovada" }[s];
+}
+
+// próximas férias dos próximos N dias
+export function feriasProximas(dias = 30, ref: Date = HOJE) {
+  const limite = new Date(ref);
+  limite.setDate(limite.getDate() + dias);
+  return solicitacoes
+    .filter((s) => s.status === "aprovada")
+    .filter((s) => {
+      const ini = new Date(s.inicio);
+      return ini >= ref && ini <= limite;
+    })
+    .sort((a, b) => a.inicio.localeCompare(b.inicio));
+}
+
+export function feriasProximasVencimento(ref: Date = HOJE) {
+  // colaboradores com período concessivo terminando em < 90 dias e ainda com saldo
+  const limite = new Date(ref);
+  limite.setDate(limite.getDate() + 90);
+  return colaboradores
+    .filter((c) => c.ativo)
+    .map((c) => {
+      const periodos = calcularPeriodos(c.admissao, ref);
+      const emRisco = periodos.find(
+        (p) => p.completo && !p.vencido && p.concessivoFim <= limite && p.concessivoFim >= ref
+      );
+      return emRisco ? { colab: c, periodo: emRisco } : null;
+    })
+    .filter((x): x is { colab: Colaborador; periodo: PeriodoAquisitivo } => !!x);
+}
