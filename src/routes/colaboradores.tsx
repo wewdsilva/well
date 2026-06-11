@@ -1,0 +1,190 @@
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Search } from "lucide-react";
+import { AppShell } from "@/components/app-shell";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  colaboradores,
+  calcularPeriodos,
+  fmtDate,
+  periodoAquisitivoAtual,
+  saldoFerias,
+  type Colaborador,
+} from "@/lib/mock-data";
+
+export const Route = createFileRoute("/colaboradores")({
+  head: () => ({ meta: [{ title: "Colaboradores — Férias.app" }] }),
+  component: ColaboradoresPage,
+});
+
+function ColaboradoresPage() {
+  const [q, setQ] = useState("");
+  const lista = colaboradores.filter((c) =>
+    `${c.nome} ${c.email} ${c.departamento} ${c.cargo}`.toLowerCase().includes(q.toLowerCase()),
+  );
+
+  return (
+    <AppShell title="Colaboradores" subtitle="Cadastro e períodos aquisitivos">
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle>Equipe</CardTitle>
+            <CardDescription>{colaboradores.filter((c) => c.ativo).length} ativos · {colaboradores.length} no total</CardDescription>
+          </div>
+          <div className="relative w-72 max-w-full">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar por nome, e-mail, área..."
+              className="pl-9"
+            />
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Colaborador</TableHead>
+                <TableHead>Departamento</TableHead>
+                <TableHead>Admissão</TableHead>
+                <TableHead>Período aquisitivo atual</TableHead>
+                <TableHead className="text-right">Saldo</TableHead>
+                <TableHead className="text-right">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {lista.map((c) => {
+                const atual = periodoAquisitivoAtual(c.admissao);
+                const saldo = saldoFerias(c);
+                return (
+                  <TableRow key={c.id}>
+                    <TableCell>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <button className="group flex items-center gap-3 text-left">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground text-xs font-semibold">
+                              {c.nome.split(" ").map((n) => n[0]).slice(0, 2).join("")}
+                            </div>
+                            <div>
+                              <p className="font-medium group-hover:text-primary">{c.nome}</p>
+                              <p className="text-xs text-muted-foreground">{c.cargo}</p>
+                            </div>
+                          </button>
+                        </DialogTrigger>
+                        <DetalheColaborador colab={c} />
+                      </Dialog>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{c.departamento}</TableCell>
+                    <TableCell className="text-sm">{fmtDate(c.admissao)}</TableCell>
+                    <TableCell className="text-sm">
+                      {atual ? `${atual.inicio.toLocaleDateString("pt-BR")} → ${atual.fim.toLocaleDateString("pt-BR")}` : "—"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <span className={`font-semibold ${saldo > 0 ? "text-success" : "text-muted-foreground"}`}>
+                        {saldo} dias
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {c.ativo ? (
+                        <Badge variant="outline" className="border-success/40 bg-success/10 text-[oklch(0.42_0.13_155)]">Ativo</Badge>
+                      ) : (
+                        <Badge variant="outline" className="border-muted-foreground/30 text-muted-foreground">Inativo</Badge>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </AppShell>
+  );
+}
+
+function DetalheColaborador({ colab }: { colab: Colaborador }) {
+  const periodos = calcularPeriodos(colab.admissao);
+  const saldo = saldoFerias(colab);
+  return (
+    <DialogContent className="max-w-2xl">
+      <DialogHeader>
+        <DialogTitle>{colab.nome}</DialogTitle>
+        <DialogDescription>
+          {colab.cargo} · {colab.departamento} · admitido em {fmtDate(colab.admissao)}
+        </DialogDescription>
+      </DialogHeader>
+
+      <div className="grid grid-cols-3 gap-3">
+        <Stat label="Saldo disponível" value={`${saldo} dias`} accent="text-success" />
+        <Stat label="Períodos completos" value={String(periodos.filter((p) => p.completo).length)} />
+        <Stat label="Em risco" value={String(periodos.filter((p) => p.completo && !p.vencido && (p.concessivoFim.getTime() - Date.now()) < 90 * 86400000).length)} accent="text-warning" />
+      </div>
+
+      <div>
+        <h4 className="mb-2 text-sm font-semibold">Períodos aquisitivos</h4>
+        <div className="max-h-72 overflow-auto rounded-lg border border-border">
+          <Table>
+            <TableHeader className="sticky top-0 bg-card">
+              <TableRow>
+                <TableHead>#</TableHead>
+                <TableHead>Aquisitivo</TableHead>
+                <TableHead>Concessivo</TableHead>
+                <TableHead className="text-right">Situação</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {periodos.map((p) => (
+                <TableRow key={p.numero}>
+                  <TableCell className="font-medium">{p.numero}</TableCell>
+                  <TableCell className="text-sm">
+                    {p.inicio.toLocaleDateString("pt-BR")} → {p.fim.toLocaleDateString("pt-BR")}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {p.concessivoInicio.toLocaleDateString("pt-BR")} → {p.concessivoFim.toLocaleDateString("pt-BR")}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {p.vencido ? (
+                      <Badge variant="destructive">Vencido</Badge>
+                    ) : p.completo ? (
+                      <Badge variant="outline" className="border-success/40 bg-success/10 text-[oklch(0.42_0.13_155)]">Disponível</Badge>
+                    ) : (
+                      <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary">Em curso</Badge>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+    </DialogContent>
+  );
+}
+
+function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
+  return (
+    <div className="rounded-lg border border-border bg-muted/30 p-3">
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={`mt-1 text-xl font-semibold ${accent ?? ""}`}>{value}</p>
+    </div>
+  );
+}
