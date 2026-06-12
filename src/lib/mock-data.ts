@@ -197,3 +197,76 @@ export function addColaborador(colab: Omit<Colaborador, "id">): Colaborador {
   colaboradores.push(novo);
   return novo;
 }
+
+// ───────────────────────── Perfis & Usuários ─────────────────────────
+
+export type Perfil = "Administrador" | "Analista" | "Colaborador";
+
+export const PERFIS: Perfil[] = ["Administrador", "Analista", "Colaborador"];
+
+export type Permissao = {
+  chave: string;
+  descricao: string;
+  modulo: string;
+};
+
+export const PERMISSOES: Permissao[] = [
+  { chave: "usuarios.gerenciar", descricao: "Gerenciar usuários e perfis", modulo: "Administração" },
+  { chave: "colaboradores.gerenciar", descricao: "Cadastrar e editar colaboradores", modulo: "Cadastros" },
+  { chave: "colaboradores.visualizar", descricao: "Consultar colaboradores", modulo: "Cadastros" },
+  { chave: "solicitacoes.criar.qualquer", descricao: "Criar solicitações em nome de terceiros", modulo: "Solicitações" },
+  { chave: "solicitacoes.criar.propria", descricao: "Criar a própria solicitação de férias", modulo: "Solicitações" },
+  { chave: "solicitacoes.aprovar", descricao: "Aprovar ou reprovar solicitações", modulo: "Solicitações" },
+  { chave: "calendario.gerencial", descricao: "Visualizar calendário gerencial completo", modulo: "Consultas" },
+  { chave: "auditoria.visualizar", descricao: "Consultar trilha de auditoria", modulo: "Auditoria" },
+];
+
+export const PERMISSOES_POR_PERFIL: Record<Perfil, string[]> = {
+  Administrador: PERMISSOES.map((p) => p.chave),
+  Analista: [
+    "colaboradores.gerenciar",
+    "colaboradores.visualizar",
+    "solicitacoes.criar.qualquer",
+    "solicitacoes.aprovar",
+    "calendario.gerencial",
+    "auditoria.visualizar",
+  ],
+  Colaborador: [
+    "solicitacoes.criar.propria",
+  ],
+};
+
+export type Usuario = {
+  id: string;
+  nome: string;
+  email: string;
+  perfil: Perfil;
+  ativo: boolean;
+  ultimoAcesso?: string; // ISO datetime
+};
+
+export const usuarios: Usuario[] = [
+  { id: "u1", nome: "Ana Ribeiro", email: "ana.ribeiro@empresa.com.br", perfil: "Administrador", ativo: true, ultimoAcesso: "2026-06-11T08:42:00" },
+  { id: "u2", nome: "Pedro Almeida", email: "pedro.almeida@empresa.com.br", perfil: "Analista", ativo: true, ultimoAcesso: "2026-06-10T17:15:00" },
+  { id: "u3", nome: "Marina Costa", email: "marina.costa@empresa.com.br", perfil: "Analista", ativo: true, ultimoAcesso: "2026-06-09T11:30:00" },
+  { id: "u4", nome: "Carlos Mendes", email: "carlos.mendes@empresa.com.br", perfil: "Colaborador", ativo: true, ultimoAcesso: "2026-06-08T09:05:00" },
+  { id: "u5", nome: "Beatriz Souza", email: "beatriz.souza@empresa.com.br", perfil: "Colaborador", ativo: true },
+  { id: "u6", nome: "Larissa Pinto", email: "larissa.pinto@empresa.com.br", perfil: "Colaborador", ativo: false, ultimoAcesso: "2025-12-02T14:10:00" },
+];
+
+export function addUsuario(u: Omit<Usuario, "id">): Usuario {
+  const novo: Usuario = { ...u, id: `u${Date.now()}` };
+  usuarios.push(novo);
+  return novo;
+}
+
+export function atualizarUsuario(id: string, patch: Partial<Omit<Usuario, "id">>): Usuario | undefined {
+  const u = usuarios.find((x) => x.id === id);
+  if (u) Object.assign(u, patch);
+  return u;
+}
+
+export function removerUsuario(id: string): void {
+  const i = usuarios.findIndex((x) => x.id === id);
+  if (i >= 0) usuarios.splice(i, 1);
+}
