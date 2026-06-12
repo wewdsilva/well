@@ -1,10 +1,19 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { Search, Plus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -23,12 +32,24 @@ import {
 } from "@/components/ui/dialog";
 import {
   colaboradores,
+  addColaborador,
   calcularPeriodos,
   fmtDate,
   periodoAquisitivoAtual,
   saldoFerias,
   type Colaborador,
 } from "@/lib/mock-data";
+
+const DEPARTAMENTOS = [
+  "Tecnologia",
+  "Marketing",
+  "Financeiro",
+  "Produto",
+  "RH",
+  "Comercial",
+  "Operações",
+  "Jurídico",
+];
 
 export const Route = createFileRoute("/colaboradores")({
   head: () => ({ meta: [{ title: "Colaboradores — Férias.app" }] }),
@@ -37,9 +58,18 @@ export const Route = createFileRoute("/colaboradores")({
 
 function ColaboradoresPage() {
   const [q, setQ] = useState("");
-  const lista = colaboradores.filter((c) =>
+  const [lista, setLista] = useState<Colaborador[]>([...colaboradores]);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const filtered = lista.filter((c) =>
     `${c.nome} ${c.email} ${c.departamento} ${c.cargo}`.toLowerCase().includes(q.toLowerCase()),
   );
+
+  function handleAdd(colab: Omit<Colaborador, "id">) {
+    const novo = addColaborador(colab);
+    setLista((prev) => [...prev, novo]);
+    setModalOpen(false);
+  }
 
   return (
     <AppShell title="Colaboradores" subtitle="Cadastro e períodos aquisitivos">
@@ -47,16 +77,33 @@ function ColaboradoresPage() {
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div>
             <CardTitle>Equipe</CardTitle>
-            <CardDescription>{colaboradores.filter((c) => c.ativo).length} ativos · {colaboradores.length} no total</CardDescription>
+            <CardDescription>{lista.filter((c) => c.ativo).length} ativos · {lista.length} no total</CardDescription>
           </div>
-          <div className="relative w-72 max-w-full">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar por nome, e-mail, área..."
-              className="pl-9"
-            />
+          <div className="flex items-center gap-3">
+            <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm">
+                  <Plus className="h-4 w-4 mr-1" />
+                  Novo colaborador
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Cadastrar colaborador</DialogTitle>
+                  <DialogDescription>Preencha os dados do novo colaborador para incluí-lo na equipe.</DialogDescription>
+                </DialogHeader>
+                <CadastroColaboradorForm onSubmit={handleAdd} onCancel={() => setModalOpen(false)} />
+              </DialogContent>
+            </Dialog>
+            <div className="relative w-72 max-w-full">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Buscar por nome, e-mail, área..."
+                className="pl-9"
+              />
+            </div>
           </div>
         </CardHeader>
         <CardContent>
@@ -72,7 +119,7 @@ function ColaboradoresPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {lista.map((c) => {
+              {filtered.map((c) => {
                 const atual = periodoAquisitivoAtual(c.admissao);
                 const saldo = saldoFerias(c);
                 return (
@@ -118,6 +165,94 @@ function ColaboradoresPage() {
         </CardContent>
       </Card>
     </AppShell>
+  );
+}
+
+function CadastroColaboradorForm({
+  onSubmit,
+  onCancel,
+}: {
+  onSubmit: (colab: Omit<Colaborador, "id">) => void;
+  onCancel: () => void;
+}) {
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [cargo, setCargo] = useState("");
+  const [departamento, setDepartamento] = useState("");
+  const [admissao, setAdmissao] = useState("");
+  const [ativo, setAtivo] = useState<"true" | "false">("true");
+
+  const podeSalvar = nome.trim() && email.trim() && cargo.trim() && departamento && admissao;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!podeSalvar) return;
+    onSubmit({
+      nome: nome.trim(),
+      email: email.trim(),
+      cargo: cargo.trim(),
+      departamento,
+      admissao,
+      ativo: ativo === "true",
+    });
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="nome">Nome completo</Label>
+        <Input id="nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: João Silva" />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="email">E-mail corporativo</Label>
+        <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="joao.silva@empresa.com.br" />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="cargo">Cargo</Label>
+          <Input id="cargo" value={cargo} onChange={(e) => setCargo(e.target.value)} placeholder="Ex: Analista" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="departamento">Departamento</Label>
+          <Select value={departamento} onValueChange={setDepartamento}>
+            <SelectTrigger id="departamento">
+              <SelectValue placeholder="Selecionar" />
+            </SelectTrigger>
+            <SelectContent>
+              {DEPARTAMENTOS.map((d) => (
+                <SelectItem key={d} value={d}>{d}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="admissao">Data de admissão</Label>
+          <Input id="admissao" type="date" value={admissao} onChange={(e) => setAdmissao(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="status">Status</Label>
+          <Select value={ativo} onValueChange={(v) => setAtivo(v as "true" | "false")}>
+            <SelectTrigger id="status">
+              <SelectValue placeholder="Selecionar" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="true">Ativo</SelectItem>
+              <SelectItem value="false">Inativo</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="flex justify-end gap-2 pt-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={!podeSalvar}>
+          Salvar
+        </Button>
+      </div>
+    </form>
   );
 }
 

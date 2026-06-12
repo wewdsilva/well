@@ -191,3 +191,9 @@ export function feriasProximasVencimento(ref: Date = HOJE) {
     })
     .filter((x): x is { colab: Colaborador; periodo: PeriodoAquisitivo } => !!x);
 }
+
+export function addColaborador(colab: Omit<Colaborador, "id">): Colaborador {
+  const novo: Colaborador = { ...colab, id: `c${Date.now()}` };
+  colaboradores.push(novo);
+  return novo;
+}
