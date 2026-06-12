@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Plane,
   LogOut,
+  UserCog,
 } from "lucide-react";
 
 import {
@@ -29,6 +30,7 @@ const items = [
   { title: "Solicitações", url: "/solicitacoes", icon: CalendarPlus },
   { title: "Consulta gerencial", url: "/calendario", icon: CalendarDays },
   { title: "Auditoria", url: "/auditoria", icon: ShieldCheck },
+  { title: "Usuários e perfis", url: "/usuarios", icon: UserCog },
 ];
 
 export function AppSidebar() {
