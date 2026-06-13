@@ -240,6 +240,7 @@ export type Usuario = {
   id: string;
   nome: string;
   email: string;
+  senha?: string;
   perfil: Perfil;
   ativo: boolean;
   ultimoAcesso?: string; // ISO datetime
