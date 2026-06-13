@@ -102,6 +102,7 @@ function ColaboradoresPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Colaborador</TableHead>
+                <TableHead>Cargo</TableHead>
                 <TableHead>Departamento</TableHead>
                 <TableHead>Admissão</TableHead>
                 <TableHead>Período aquisitivo atual</TableHead>
@@ -124,13 +125,14 @@ function ColaboradoresPage() {
                             </div>
                             <div>
                               <p className="font-medium group-hover:text-primary">{c.nome}</p>
-                              <p className="text-xs text-muted-foreground">{c.cargo}</p>
+                              <p className="text-xs text-muted-foreground">{c.email}</p>
                             </div>
                           </button>
                         </DialogTrigger>
                         <DetalheColaborador colab={c} />
                       </Dialog>
                     </TableCell>
+                    <TableCell className="text-sm">{c.cargo}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{c.departamento}</TableCell>
                     <TableCell className="text-sm">{fmtDate(c.admissao)}</TableCell>
                     <TableCell className="text-sm">
