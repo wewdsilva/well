@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Search, Shield, ShieldCheck, User as UserIcon, Pencil, Check, X } from "lucide-react";
+import { Plus, Search, Shield, ShieldCheck, User as UserIcon, Pencil, Check, X, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/app-shell";
