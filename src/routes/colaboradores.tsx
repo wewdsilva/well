@@ -37,19 +37,10 @@ import {
   fmtDate,
   periodoAquisitivoAtual,
   saldoFerias,
+  departamentos,
+  cargosPorDepartamento,
   type Colaborador,
 } from "@/lib/mock-data";
-
-const DEPARTAMENTOS = [
-  "Tecnologia",
-  "Marketing",
-  "Financeiro",
-  "Produto",
-  "RH",
-  "Comercial",
-  "Operações",
-  "Jurídico",
-];
 
 export const Route = createFileRoute("/colaboradores")({
   head: () => ({ meta: [{ title: "Colaboradores — Férias.app" }] }),
@@ -111,6 +102,7 @@ function ColaboradoresPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Colaborador</TableHead>
+                <TableHead>Cargo</TableHead>
                 <TableHead>Departamento</TableHead>
                 <TableHead>Admissão</TableHead>
                 <TableHead>Período aquisitivo atual</TableHead>
@@ -133,13 +125,14 @@ function ColaboradoresPage() {
                             </div>
                             <div>
                               <p className="font-medium group-hover:text-primary">{c.nome}</p>
-                              <p className="text-xs text-muted-foreground">{c.cargo}</p>
+                              <p className="text-xs text-muted-foreground">{c.email}</p>
                             </div>
                           </button>
                         </DialogTrigger>
                         <DetalheColaborador colab={c} />
                       </Dialog>
                     </TableCell>
+                    <TableCell className="text-sm">{c.cargo}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{c.departamento}</TableCell>
                     <TableCell className="text-sm">{fmtDate(c.admissao)}</TableCell>
                     <TableCell className="text-sm">
@@ -209,18 +202,33 @@ function CadastroColaboradorForm({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="cargo">Cargo</Label>
-          <Input id="cargo" value={cargo} onChange={(e) => setCargo(e.target.value)} placeholder="Ex: Analista" />
-        </div>
-        <div className="space-y-2">
           <Label htmlFor="departamento">Departamento</Label>
-          <Select value={departamento} onValueChange={setDepartamento}>
+          <Select
+            value={departamento}
+            onValueChange={(v) => {
+              setDepartamento(v);
+              setCargo("");
+            }}
+          >
             <SelectTrigger id="departamento">
               <SelectValue placeholder="Selecionar" />
             </SelectTrigger>
             <SelectContent>
-              {DEPARTAMENTOS.map((d) => (
-                <SelectItem key={d} value={d}>{d}</SelectItem>
+              {departamentos.filter((d) => d.ativo).map((d) => (
+                <SelectItem key={d.id} value={d.nome}>{d.nome}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="cargo">Cargo</Label>
+          <Select value={cargo} onValueChange={setCargo} disabled={!departamento}>
+            <SelectTrigger id="cargo">
+              <SelectValue placeholder={departamento ? "Selecionar" : "Selecione um departamento"} />
+            </SelectTrigger>
+            <SelectContent>
+              {cargosPorDepartamento(departamento).map((c) => (
+                <SelectItem key={c.id} value={c.nome}>{c.nome}</SelectItem>
               ))}
             </SelectContent>
           </Select>
