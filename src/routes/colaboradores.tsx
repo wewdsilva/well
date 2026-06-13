@@ -37,19 +37,10 @@ import {
   fmtDate,
   periodoAquisitivoAtual,
   saldoFerias,
+  departamentos,
+  cargosPorDepartamento,
   type Colaborador,
 } from "@/lib/mock-data";
-
-const DEPARTAMENTOS = [
-  "Tecnologia",
-  "Marketing",
-  "Financeiro",
-  "Produto",
-  "RH",
-  "Comercial",
-  "Operações",
-  "Jurídico",
-];
 
 export const Route = createFileRoute("/colaboradores")({
   head: () => ({ meta: [{ title: "Colaboradores — Férias.app" }] }),
