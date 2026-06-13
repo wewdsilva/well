@@ -202,18 +202,33 @@ function CadastroColaboradorForm({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="cargo">Cargo</Label>
-          <Input id="cargo" value={cargo} onChange={(e) => setCargo(e.target.value)} placeholder="Ex: Analista" />
-        </div>
-        <div className="space-y-2">
           <Label htmlFor="departamento">Departamento</Label>
-          <Select value={departamento} onValueChange={setDepartamento}>
+          <Select
+            value={departamento}
+            onValueChange={(v) => {
+              setDepartamento(v);
+              setCargo("");
+            }}
+          >
             <SelectTrigger id="departamento">
               <SelectValue placeholder="Selecionar" />
             </SelectTrigger>
             <SelectContent>
-              {DEPARTAMENTOS.map((d) => (
-                <SelectItem key={d} value={d}>{d}</SelectItem>
+              {departamentos.filter((d) => d.ativo).map((d) => (
+                <SelectItem key={d.id} value={d.nome}>{d.nome}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="cargo">Cargo</Label>
+          <Select value={cargo} onValueChange={setCargo} disabled={!departamento}>
+            <SelectTrigger id="cargo">
+              <SelectValue placeholder={departamento ? "Selecionar" : "Selecione um departamento"} />
+            </SelectTrigger>
+            <SelectContent>
+              {cargosPorDepartamento(departamento).map((c) => (
+                <SelectItem key={c.id} value={c.nome}>{c.nome}</SelectItem>
               ))}
             </SelectContent>
           </Select>
