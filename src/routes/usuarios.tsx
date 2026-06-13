@@ -345,6 +345,8 @@ function UsuarioForm({
 }) {
   const [nome, setNome] = useState(inicial?.nome ?? "");
   const [email, setEmail] = useState(inicial?.email ?? "");
+  const [senha, setSenha] = useState(inicial?.senha ?? "");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [perfil, setPerfil] = useState<Perfil>(inicial?.perfil ?? "Colaborador");
   const [ativo, setAtivo] = useState(inicial?.ativo ?? true);
 
@@ -357,6 +359,7 @@ function UsuarioForm({
     onSalvar({
       nome: nome.trim(),
       email: email.trim(),
+      senha: senha || undefined,
       perfil,
       ativo,
       ultimoAcesso: inicial?.ultimoAcesso,
@@ -372,6 +375,31 @@ function UsuarioForm({
       <div className="space-y-2">
         <Label htmlFor="email">E-mail corporativo</Label>
         <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="senha">Senha provisória</Label>
+        <div className="relative">
+          <Input
+            id="senha"
+            type={mostrarSenha ? "text" : "password"}
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            placeholder={inicial ? "Deixe em branco para manter a atual" : "Digite uma senha provisória"}
+          />
+          <button
+            type="button"
+            onClick={() => setMostrarSenha((v) => !v)}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            tabIndex={-1}
+          >
+            {mostrarSenha ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {inicial
+            ? "Preencha apenas se desejar redefinir a senha atual."
+            : "O usuário poderá alterar essa senha no primeiro acesso."}
+        </p>
       </div>
       <div className="space-y-2">
         <Label htmlFor="perfil">Perfil de acesso</Label>
