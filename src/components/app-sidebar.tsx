@@ -8,6 +8,7 @@ import {
   Plane,
   LogOut,
   UserCog,
+  Briefcase,
 } from "lucide-react";
 
 import {
@@ -27,6 +28,7 @@ import { ADMIN_USER } from "@/lib/mock-data";
 const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Colaboradores", url: "/colaboradores", icon: Users },
+  { title: "Departamentos e cargos", url: "/cadastros", icon: Briefcase },
   { title: "Solicitações", url: "/solicitacoes", icon: CalendarPlus },
   { title: "Consulta gerencial", url: "/calendario", icon: CalendarDays },
   { title: "Auditoria", url: "/auditoria", icon: ShieldCheck },
