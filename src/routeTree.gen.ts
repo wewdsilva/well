@@ -14,6 +14,7 @@ import { Route as SolicitacoesRouteImport } from './routes/solicitacoes'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ColaboradoresRouteImport } from './routes/colaboradores'
 import { Route as CalendarioRouteImport } from './routes/calendario'
+import { Route as CadastrosRouteImport } from './routes/cadastros'
 import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -42,6 +43,11 @@ const CalendarioRoute = CalendarioRouteImport.update({
   path: '/calendario',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CadastrosRoute = CadastrosRouteImport.update({
+  id: '/cadastros',
+  path: '/cadastros',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuditoriaRoute = AuditoriaRouteImport.update({
   id: '/auditoria',
   path: '/auditoria',
@@ -56,6 +62,7 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
+  '/cadastros': typeof CadastrosRoute
   '/calendario': typeof CalendarioRoute
   '/colaboradores': typeof ColaboradoresRoute
   '/dashboard': typeof DashboardRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
+  '/cadastros': typeof CadastrosRoute
   '/calendario': typeof CalendarioRoute
   '/colaboradores': typeof ColaboradoresRoute
   '/dashboard': typeof DashboardRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
+  '/cadastros': typeof CadastrosRoute
   '/calendario': typeof CalendarioRoute
   '/colaboradores': typeof ColaboradoresRoute
   '/dashboard': typeof DashboardRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auditoria'
+    | '/cadastros'
     | '/calendario'
     | '/colaboradores'
     | '/dashboard'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auditoria'
+    | '/cadastros'
     | '/calendario'
     | '/colaboradores'
     | '/dashboard'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auditoria'
+    | '/cadastros'
     | '/calendario'
     | '/colaboradores'
     | '/dashboard'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuditoriaRoute: typeof AuditoriaRoute
+  CadastrosRoute: typeof CadastrosRoute
   CalendarioRoute: typeof CalendarioRoute
   ColaboradoresRoute: typeof ColaboradoresRoute
   DashboardRoute: typeof DashboardRoute
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cadastros': {
+      id: '/cadastros'
+      path: '/cadastros'
+      fullPath: '/cadastros'
+      preLoaderRoute: typeof CadastrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auditoria': {
       id: '/auditoria'
       path: '/auditoria'
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuditoriaRoute: AuditoriaRoute,
+  CadastrosRoute: CadastrosRoute,
   CalendarioRoute: CalendarioRoute,
   ColaboradoresRoute: ColaboradoresRoute,
   DashboardRoute: DashboardRoute,
@@ -187,3 +208,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
