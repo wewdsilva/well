@@ -42,6 +42,94 @@ export const ADMIN_USER = {
   perfil: "Administrador",
 };
 
+// ───────────────────────── Departamentos & Cargos ─────────────────────────
+
+export type Departamento = {
+  id: string;
+  nome: string;
+  descricao?: string;
+  ativo: boolean;
+};
+
+export type Cargo = {
+  id: string;
+  nome: string;
+  departamentoId: string;
+  descricao?: string;
+  ativo: boolean;
+};
+
+export const departamentos: Departamento[] = [
+  { id: "d1", nome: "Tecnologia", descricao: "Engenharia, infraestrutura e dados", ativo: true },
+  { id: "d2", nome: "Marketing", descricao: "Branding, performance e conteúdo", ativo: true },
+  { id: "d3", nome: "Financeiro", descricao: "Contas, controladoria e contabilidade", ativo: true },
+  { id: "d4", nome: "Produto", descricao: "Gestão e design de produto", ativo: true },
+  { id: "d5", nome: "RH", descricao: "Pessoas, cultura e DP", ativo: true },
+  { id: "d6", nome: "Comercial", descricao: "Vendas e parcerias", ativo: true },
+  { id: "d7", nome: "Operações", descricao: "Processos e suporte operacional", ativo: true },
+  { id: "d8", nome: "Jurídico", descricao: "Contratos e compliance", ativo: true },
+];
+
+export const cargos: Cargo[] = [
+  { id: "cg1", nome: "Desenvolvedor Sênior", departamentoId: "d1", ativo: true },
+  { id: "cg2", nome: "DevOps", departamentoId: "d1", ativo: true },
+  { id: "cg3", nome: "Analista de Marketing", departamentoId: "d2", ativo: true },
+  { id: "cg4", nome: "Gerente Financeiro", departamentoId: "d3", ativo: true },
+  { id: "cg5", nome: "Analista Contábil", departamentoId: "d3", ativo: true },
+  { id: "cg6", nome: "Designer UX", departamentoId: "d4", ativo: true },
+  { id: "cg7", nome: "Product Manager", departamentoId: "d4", ativo: true },
+  { id: "cg8", nome: "Analista de RH", departamentoId: "d5", ativo: true },
+];
+
+export function addDepartamento(d: Omit<Departamento, "id">): Departamento {
+  const novo: Departamento = { ...d, id: `d${Date.now()}` };
+  departamentos.push(novo);
+  return novo;
+}
+export function atualizarDepartamento(id: string, patch: Partial<Omit<Departamento, "id">>) {
+  const d = departamentos.find((x) => x.id === id);
+  if (d) Object.assign(d, patch);
+  return d;
+}
+export function removerDepartamento(id: string): { ok: boolean; motivo?: string } {
+  const usado = cargos.some((c) => c.departamentoId === id);
+  if (usado) return { ok: false, motivo: "Existem cargos vinculados a este departamento." };
+  const d = departamentos.find((x) => x.id === id);
+  const usadoColab = !!d && colaboradores.some((c) => c.departamento === d.nome);
+  if (usadoColab) return { ok: false, motivo: "Existem colaboradores neste departamento." };
+  const i = departamentos.findIndex((x) => x.id === id);
+  if (i >= 0) departamentos.splice(i, 1);
+  return { ok: true };
+}
+
+export function addCargo(c: Omit<Cargo, "id">): Cargo {
+  const novo: Cargo = { ...c, id: `cg${Date.now()}` };
+  cargos.push(novo);
+  return novo;
+}
+export function atualizarCargo(id: string, patch: Partial<Omit<Cargo, "id">>) {
+  const c = cargos.find((x) => x.id === id);
+  if (c) Object.assign(c, patch);
+  return c;
+}
+export function removerCargo(id: string): { ok: boolean; motivo?: string } {
+  const c = cargos.find((x) => x.id === id);
+  const usado = !!c && colaboradores.some((co) => co.cargo === c.nome);
+  if (usado) return { ok: false, motivo: "Existem colaboradores com este cargo." };
+  const i = cargos.findIndex((x) => x.id === id);
+  if (i >= 0) cargos.splice(i, 1);
+  return { ok: true };
+}
+
+export function departamentoPorNome(nome: string): Departamento | undefined {
+  return departamentos.find((d) => d.nome === nome);
+}
+export function cargosPorDepartamento(departamentoNome: string): Cargo[] {
+  const d = departamentoPorNome(departamentoNome);
+  if (!d) return [];
+  return cargos.filter((c) => c.departamentoId === d.id && c.ativo);
+}
+
 export const colaboradores: Colaborador[] = [
   { id: "c1", nome: "Carlos Mendes", email: "carlos.mendes@empresa.com.br", cargo: "Desenvolvedor Sênior", departamento: "Tecnologia", admissao: "2022-03-15", ativo: true },
   { id: "c2", nome: "Beatriz Souza", email: "beatriz.souza@empresa.com.br", cargo: "Analista de Marketing", departamento: "Marketing", admissao: "2023-06-01", ativo: true },
