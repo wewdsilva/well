@@ -33,6 +33,7 @@ import {
 import {
   colaboradores,
   addColaborador,
+  atualizarColaborador,
   calcularPeriodos,
   fmtDate,
   periodoAquisitivoAtual,
