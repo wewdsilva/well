@@ -33,6 +33,7 @@ import {
 import {
   colaboradores,
   addColaborador,
+  atualizarColaborador,
   calcularPeriodos,
   fmtDate,
   periodoAquisitivoAtual,
@@ -129,7 +130,16 @@ function ColaboradoresPage() {
                             </div>
                           </button>
                         </DialogTrigger>
-                        <DetalheColaborador colab={c} />
+                        <DetalheColaborador
+                          colab={c}
+                          onUpdate={(patch) => {
+                            const atualizado = atualizarColaborador(c.id, patch);
+                            if (atualizado) {
+                              setLista((prev) => prev.map((x) => (x.id === c.id ? { ...atualizado } : x)));
+                            }
+                          }}
+                        />
+
                       </Dialog>
                     </TableCell>
                     <TableCell className="text-sm">{c.cargo}</TableCell>
@@ -264,9 +274,44 @@ function CadastroColaboradorForm({
   );
 }
 
-function DetalheColaborador({ colab }: { colab: Colaborador }) {
-  const periodos = calcularPeriodos(colab.admissao);
-  const saldo = saldoFerias(colab);
+function DetalheColaborador({
+  colab,
+  onUpdate,
+}: {
+  colab: Colaborador;
+  onUpdate: (patch: Partial<Omit<Colaborador, "id">>) => void;
+}) {
+  const anoAtual = new Date().getFullYear();
+  const [inicioContagem, setInicioContagem] = useState<string>(colab.inicioContagem ?? colab.admissao);
+  const [ajusteSaldo, setAjusteSaldo] = useState<string>(String(colab.ajusteSaldo ?? 0));
+
+  // Pré-visualização: recalcula com os valores em edição
+  const colabPreview: Colaborador = {
+    ...colab,
+    inicioContagem: inicioContagem || undefined,
+    ajusteSaldo: Number(ajusteSaldo) || 0,
+  };
+  const periodos = calcularPeriodos(colabPreview.admissao, undefined, colabPreview.inicioContagem);
+  const saldo = saldoFerias(colabPreview);
+
+  function aplicarAnoVigente() {
+    setInicioContagem(`${anoAtual}-01-01`);
+  }
+  function resetarParaAdmissao() {
+    setInicioContagem(colab.admissao);
+    setAjusteSaldo("0");
+  }
+  function salvar() {
+    onUpdate({
+      inicioContagem: inicioContagem && inicioContagem !== colab.admissao ? inicioContagem : undefined,
+      ajusteSaldo: Number(ajusteSaldo) || 0,
+    });
+  }
+
+  const alterado =
+    (colab.inicioContagem ?? colab.admissao) !== inicioContagem ||
+    (colab.ajusteSaldo ?? 0) !== (Number(ajusteSaldo) || 0);
+
   return (
     <DialogContent className="max-w-2xl">
       <DialogHeader>
@@ -279,7 +324,63 @@ function DetalheColaborador({ colab }: { colab: Colaborador }) {
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Saldo disponível" value={`${saldo} dias`} accent="text-success" />
         <Stat label="Períodos completos" value={String(periodos.filter((p) => p.completo).length)} />
-        <Stat label="Em risco" value={String(periodos.filter((p) => p.completo && !p.vencido && (p.concessivoFim.getTime() - Date.now()) < 90 * 86400000).length)} accent="text-warning" />
+        <Stat
+          label="Em risco"
+          value={String(
+            periodos.filter(
+              (p) => p.completo && !p.vencido && p.concessivoFim.getTime() - Date.now() < 90 * 86400000,
+            ).length,
+          )}
+          accent="text-warning"
+        />
+      </div>
+
+      <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
+        <div>
+          <h4 className="text-sm font-semibold">Ajustes da situação</h4>
+          <p className="text-xs text-muted-foreground">
+            Defina a partir de qual data o sistema deve contar os períodos aquisitivos. Útil para
+            colaboradores antigos em que a contagem deve iniciar no ano vigente.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="inicio-contagem">Início da contagem</Label>
+            <Input
+              id="inicio-contagem"
+              type="date"
+              value={inicioContagem}
+              onChange={(e) => setInicioContagem(e.target.value)}
+            />
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button type="button" size="sm" variant="outline" onClick={aplicarAnoVigente}>
+                Contar a partir de {anoAtual}
+              </Button>
+              <Button type="button" size="sm" variant="ghost" onClick={resetarParaAdmissao}>
+                Usar data de admissão
+              </Button>
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ajuste-saldo">Ajuste de saldo (dias)</Label>
+            <Input
+              id="ajuste-saldo"
+              type="number"
+              step={1}
+              value={ajusteSaldo}
+              onChange={(e) => setAjusteSaldo(e.target.value)}
+              placeholder="0"
+            />
+            <p className="text-xs text-muted-foreground">
+              Valor somado ao saldo calculado (use negativo para reduzir).
+            </p>
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 pt-1">
+          <Button type="button" size="sm" disabled={!alterado} onClick={salvar}>
+            Salvar ajustes
+          </Button>
+        </div>
       </div>
 
       <div>
@@ -322,6 +423,7 @@ function DetalheColaborador({ colab }: { colab: Colaborador }) {
     </DialogContent>
   );
 }
+
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
