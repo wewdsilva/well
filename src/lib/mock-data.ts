@@ -9,6 +9,10 @@ export type Colaborador = {
   departamento: string;
   admissao: string; // ISO yyyy-mm-dd
   ativo: boolean;
+  /** Data alternativa a partir da qual o cálculo de períodos aquisitivos deve iniciar. */
+  inicioContagem?: string; // ISO yyyy-mm-dd
+  /** Ajuste manual aplicado ao saldo de dias (positivo soma, negativo subtrai). */
+  ajusteSaldo?: number;
 };
 
 export type StatusSolicitacao = "pendente" | "aprovada" | "reprovada";
