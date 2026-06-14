@@ -130,7 +130,16 @@ function ColaboradoresPage() {
                             </div>
                           </button>
                         </DialogTrigger>
-                        <DetalheColaborador colab={c} />
+                        <DetalheColaborador
+                          colab={c}
+                          onUpdate={(patch) => {
+                            const atualizado = atualizarColaborador(c.id, patch);
+                            if (atualizado) {
+                              setLista((prev) => prev.map((x) => (x.id === c.id ? { ...atualizado } : x)));
+                            }
+                          }}
+                        />
+
                       </Dialog>
                     </TableCell>
                     <TableCell className="text-sm">{c.cargo}</TableCell>
