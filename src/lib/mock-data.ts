@@ -194,8 +194,10 @@ export type PeriodoAquisitivo = {
   vencido: boolean; // passou o concessivo sem usar tudo
 };
 
-export function calcularPeriodos(admissao: string, ref: Date = HOJE): PeriodoAquisitivo[] {
-  const start = new Date(admissao);
+export function calcularPeriodos(admissao: string, ref: Date = HOJE, inicioContagem?: string): PeriodoAquisitivo[] {
+  const base = inicioContagem || admissao;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(base);
+  const start = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(base);
   const out: PeriodoAquisitivo[] = [];
   let i = 0;
   while (true) {
@@ -229,19 +231,25 @@ export function calcularPeriodos(admissao: string, ref: Date = HOJE): PeriodoAqu
   return out;
 }
 
-export function periodoAquisitivoAtual(admissao: string, ref: Date = HOJE) {
-  const periodos = calcularPeriodos(admissao, ref);
+export function periodoAquisitivoAtual(admissao: string, ref: Date = HOJE, inicioContagem?: string) {
+  const periodos = calcularPeriodos(admissao, ref, inicioContagem);
   return periodos.find((p) => p.inicio <= ref && p.fim >= ref) ?? periodos[periodos.length - 1];
 }
 
 export function saldoFerias(colab: Colaborador, ref: Date = HOJE): number {
-  const periodos = calcularPeriodos(colab.admissao, ref);
+  const periodos = calcularPeriodos(colab.admissao, ref, colab.inicioContagem);
   // Cada período aquisitivo COMPLETO gera direito a 30 dias.
   const completos = periodos.filter((p) => p.completo).length;
   const concedidos = solicitacoes
     .filter((s) => s.colaboradorId === colab.id && s.status !== "reprovada")
     .reduce((sum, s) => sum + s.dias, 0);
-  return completos * 30 - concedidos;
+  return completos * 30 - concedidos + (colab.ajusteSaldo ?? 0);
+}
+
+export function atualizarColaborador(id: string, patch: Partial<Omit<Colaborador, "id">>): Colaborador | undefined {
+  const c = colaboradores.find((x) => x.id === id);
+  if (c) Object.assign(c, patch);
+  return c;
 }
 
 export function colaborador(id: string): Colaborador | undefined {
