@@ -167,7 +167,9 @@ export const auditoria: AuditoriaEvento[] = [
 export const HOJE = new Date("2026-06-11"); // data corrente do protótipo
 
 export function fmtDate(iso: string): string {
-  const d = new Date(iso);
+  // Parse ISO yyyy-mm-dd como data local (evita shift de fuso entre SSR e cliente)
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(iso);
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
