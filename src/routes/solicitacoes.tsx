@@ -272,7 +272,7 @@ function NovaSolicitacaoDialog({
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <div className="space-y-2">
               <Label htmlFor="ini">Início</Label>
               <Input id="ini" type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} />
@@ -281,13 +281,16 @@ function NovaSolicitacaoDialog({
               <Label htmlFor="fim">Fim</Label>
               <Input id="fim" type="date" value={fim} onChange={(e) => setFim(e.target.value)} />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="total-dias">Total de dias</Label>
+              <Input
+                id="total-dias"
+                readOnly
+                value={dias > 0 ? `${dias} dias` : "—"}
+                className="bg-muted font-semibold text-center"
+              />
+            </div>
           </div>
-
-          {dias > 0 && (
-            <p className="text-sm text-muted-foreground">
-              Total: <span className="font-medium text-foreground">{dias} dias</span>
-            </p>
-          )}
 
           <div className="space-y-2">
             <Label htmlFor="obs">Observações</Label>
